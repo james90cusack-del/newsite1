@@ -124,7 +124,7 @@
       <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-bold text-slate-800">Interactive Europe News Map</h2>
-          <p class="text-xs text-slate-500">Hover for the #1 story &bull; Click a country to view its Top 3 posts &amp; views</p>
+          <p class="text-xs text-slate-500">Hover for today's top story &bull; Click a country to view Monday–Sunday headlines</p>
         </div>
         <div class="flex items-center gap-3 text-[11px] text-slate-500">
           <span class="inline-flex items-center gap-1.5">
@@ -146,9 +146,8 @@
             <span id="tooltip-country" class="font-bold text-slate-900"></span>
             <span id="tooltip-badge" class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-[#2c5282] font-medium"></span>
           </div>
-          <p id="tooltip-outlet" class="text-[11px] text-slate-500 mb-1"></p>
           <p id="tooltip-headline" class="font-semibold text-slate-800 leading-snug mb-1.5"></p>
-          <p id="tooltip-views" class="text-[11px] text-[#2c5282] font-medium"></p>
+          <p id="tooltip-source" class="text-[11px] text-[#2c5282] font-medium"></p>
         </div>
       </div>
     </section>
@@ -177,13 +176,13 @@
       <p class="text-xs text-slate-500">Google AdSense Leaderboard Unit (728&times;90)</p>
     </div>
     <div class="text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
-      <span>&copy; <span id="year"></span> Europe Daily News &bull; Sample daily editorial feed for layout &amp; monetization preview.</span>
+      <span>&copy; <span id="year"></span> Europe Daily News &bull; Daily continental headlines.</span>
       <span>europedailynews.com.co</span>
     </div>
   </footer>
 
   <div id="story-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-xl max-w-xl w-full shadow-2xl overflow-hidden">
+    <div class="bg-white border border-slate-200 rounded-xl max-w-2xl w-full shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <img id="modal-flag" src="" alt="" class="w-6 h-4 object-cover rounded-[2px] border border-slate-200" />
@@ -194,151 +193,169 @@
         </div>
         <button id="modal-close" class="text-slate-400 hover:text-slate-700 text-xl leading-none px-2" aria-label="Close modal">&times;</button>
       </div>
-      <div id="modal-body" class="p-5 space-y-4 max-h-[70vh] overflow-y-auto"></div>
+      <div id="modal-body" class="p-5 space-y-3 max-h-[72vh] overflow-y-auto"></div>
     </div>
   </div>
 
   <script>
+    const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
     const EUROPEAN_NEWS_DATA = {
       "United Kingdom": { iso2: "gb", isoNum: "826", capital: "London", coords: [-0.1276, 51.5072], outlet: "BBC News", language: "English", translated: false, stories: [
-        { title: "Grid operators expand offshore wind interconnector capacity", views: 412000, summary: "New subsea links aim to stabilize winter electricity prices across northern Europe.", url: "https://www.bbc.com/news" },
-        { title: "Rail modernization plan targets regional commuter bottlenecks", views: 268000, summary: "Signaling upgrades and timetable revisions begin next quarter.", url: "https://www.bbc.com/news" },
-        { title: "University research consortium unveils low-power medical sensors", views: 149000, summary: "Wearable diagnostics enter clinical trials following multi-year funding.", url: "https://www.bbc.com/news" }
-      ]},
-      "France": { iso2: "fr", isoNum: "250", capital: "Paris", coords: [2.3522, 48.8566], outlet: "Le Monde", language: "French", translated: true, stories: [
-        { title: "High-speed rail corridor adds overnight cross-border routes", views: 356000, summary: "Operators announce expanded sleeper connections linking Paris with major EU hubs.", url: "https://www.lemonde.fr" },
-        { title: "Municipalities test permeable stone paving to curb flash floods", views: 214000, summary: "Pilot districts report faster stormwater drainage after autumn downpours.", url: "https://www.lemonde.fr" },
-        { title: "National archives digitize regional maritime trade ledgers", views: 118000, summary: "Researchers gain open access to centuries of port records.", url: "https://www.lemonde.fr" }
-      ]},
-      "Germany": { iso2: "de", isoNum: "276", capital: "Berlin", coords: [13.405, 52.52], outlet: "Tagesschau", language: "German", translated: true, stories: [
-        { title: "Industrial exporters accelerate heat-pump component manufacturing", views: 389000, summary: "Mid-sized engineering firms expand domestic assembly lines.", url: "https://www.tagesschau.de" },
-        { title: "Port authorities trial automated shore-power docking systems", views: 205000, summary: "Berth electrification cuts harbor emissions during cargo turnaround.", url: "https://www.tagesschau.de" },
-        { title: "Federal statistics office notes rise in vocational apprenticeships", views: 132000, summary: "Technical trades report stronger applicant numbers this year.", url: "https://www.tagesschau.de" }
-      ]},
-      "Italy": { iso2: "it", isoNum: "380", capital: "Rome", coords: [12.4964, 41.9028], outlet: "Corriere della Sera", language: "Italian", translated: true, stories: [
-        { title: "Mediterranean cable project boosts regional data resilience", views: 294000, summary: "New landing stations connect southern ports with wider European networks.", url: "https://www.corriere.it" },
-        { title: "Restoration team completes seismic reinforcement on historic aqueduct", views: 187000, summary: "Engineers preserve original stonework while improving longevity.", url: "https://www.corriere.it" },
-        { title: "Agricultural cooperatives adopt drought-resistant olive cultivars", views: 121000, summary: "Field trials focus on yield stability in warmer summers.", url: "https://www.corriere.it" }
-      ]},
-      "Spain": { iso2: "es", isoNum: "724", capital: "Madrid", coords: [-3.7038, 40.4168], outlet: "El Pais", language: "Spanish", translated: true, stories: [
-        { title: "Iberian solar-plus-storage tenders draw record grid bids", views: 318000, summary: "Battery installations help balance evening demand peaks.", url: "https://elpais.com" },
-        { title: "Coastal cities expand desalination efficiency programs", views: 176000, summary: "Energy-recovery membranes reduce operating costs per cubic meter.", url: "https://elpais.com" },
-        { title: "Museum network launches bilingual digital school tours", views: 109000, summary: "Interactive collections reach rural classrooms nationwide.", url: "https://elpais.com" }
-      ]},
-      "Poland": { iso2: "pl", isoNum: "616", capital: "Warsaw", coords: [21.0122, 52.2297], outlet: "TVN24", language: "Polish", translated: true, stories: [
-        { title: "Baltic logistics terminals upgrade rail-to-port transfer cranes", views: 245000, summary: "Faster container handling supports Central European supply chains.", url: "https://tvn24.pl" },
-        { title: "Tech hubs report growth in cybersecurity engineering roles", views: 154000, summary: "Regional training institutes partner with European cloud providers.", url: "https://tvn24.pl" },
-        { title: "Forestry service maps ancient woodland corridors via lidar", views: 96000, summary: "Aerial scans guide conservation and wildfire buffers.", url: "https://tvn24.pl" }
+        { day: "Monday", title: "Grid operators expand offshore wind interconnector capacity", summary: "New subsea links aim to stabilize winter electricity prices across northern Europe.", url: "https://www.bbc.com/news" },
+        { day: "Tuesday", title: "Rail modernization plan targets regional commuter bottlenecks", summary: "Signaling upgrades and timetable revisions begin next quarter.", url: "https://www.bbc.com/news" },
+        { day: "Wednesday", title: "University research consortium unveils low-power medical sensors", summary: "Wearable diagnostics enter clinical trials following multi-year funding.", url: "https://www.bbc.com/news" },
+        { day: "Thursday", title: "Port of Felixstowe tests autonomous electric yard cranes", summary: "Logistics upgrades aim to reduce turnaround times for container vessels.", url: "https://www.bbc.com/news" },
+        { day: "Friday", title: "Treasury publishes regional infrastructure investment timetable", summary: "Multi-year capital allocations prioritize transport and flood resilience.", url: "https://www.bbc.com/news" },
+        { day: "Saturday", title: "Coastal conservation trusts expand seagrass restoration plots", summary: "Marine biologists monitor biodiversity recovery across southern bays.", url: "https://www.bbc.com/news" },
+        { day: "Sunday", title: "National museums record rising weekend family attendance", summary: "Free touring exhibitions boost regional visitor numbers.", url: "https://www.bbc.com/news" }
       ]},
       "Ireland": { iso2: "ie", isoNum: "372", capital: "Dublin", coords: [-6.2603, 53.3498], outlet: "RTE News", language: "English", translated: false, stories: [
-        { title: "Atlantic offshore wind leasing framework enters next review", views: 198000, summary: "Grid readiness and port upgrades top stakeholder submissions.", url: "https://www.rte.ie/news" },
-        { title: "Regional bus corridors add real-time priority signaling", views: 112000, summary: "Commuters see shorter journey times on key arterial routes.", url: "https://www.rte.ie/news" },
-        { title: "Marine institutes publish updated North Atlantic stock surveys", views: 74000, summary: "Acoustic monitoring informs seasonal quotas.", url: "https://www.rte.ie/news" }
+        { day: "Monday", title: "Atlantic offshore wind leasing framework enters next review", summary: "Grid readiness and port upgrades top stakeholder submissions.", url: "https://www.rte.ie/news" },
+        { day: "Tuesday", title: "Regional bus corridors add real-time priority signaling", summary: "Commuters see shorter journey times on key arterial routes.", url: "https://www.rte.ie/news" },
+        { day: "Wednesday", title: "Marine institutes publish updated North Atlantic stock surveys", summary: "Acoustic monitoring informs seasonal quotas.", url: "https://www.rte.ie/news" },
+        { day: "Thursday", title: "Shannon estuary ports outline green methanol storage expansion", summary: "New berths support renewable fuel logistics along the west coast.", url: "https://www.rte.ie/news" },
+        { day: "Friday", title: "Higher education sector adds new data-analytics apprenticeships", summary: "Employers partner with universities to expand practical pathways.", url: "https://www.rte.ie/news" },
+        { day: "Saturday", title: "Rural broadband rollout passes next regional connection milestone", summary: "High-speed fiber reaches additional coastal and midland parishes.", url: "https://www.rte.ie/news" },
+        { day: "Sunday", title: "Heritage sites announce expanded winter walking trail access", summary: "Updated waymarking and parking improvements open this weekend.", url: "https://www.rte.ie/news" }
+      ]},
+      "France": { iso2: "fr", isoNum: "250", capital: "Paris", coords: [2.3522, 48.8566], outlet: "Le Monde", language: "French", translated: true, stories: [
+        { day: "Monday", title: "High-speed rail corridor adds overnight cross-border routes", summary: "Operators announce expanded sleeper connections linking Paris with major EU hubs.", url: "https://www.lemonde.fr" },
+        { day: "Tuesday", title: "Municipalities test permeable stone paving to curb flash floods", summary: "Pilot districts report faster stormwater drainage after autumn downpours.", url: "https://www.lemonde.fr" },
+        { day: "Wednesday", title: "National archives digitize regional maritime trade ledgers", summary: "Researchers gain open access to centuries of port records.", url: "https://www.lemonde.fr" },
+        { day: "Thursday", title: "Nuclear fleet maintenance schedule hits winter readiness target", summary: "Grid operators confirm improved reserve margins ahead of cold snaps.", url: "https://www.lemonde.fr" },
+        { day: "Friday", title: "Aerospace suppliers expand sustainable aviation fuel testing", summary: "New certification benches accelerate commercial blend approvals.", url: "https://www.lemonde.fr" },
+        { day: "Saturday", title: "Regional rail passes see strong weekend leisure demand", summary: "Lower-fare bundles boost off-peak travel between provincial cities.", url: "https://www.lemonde.fr" },
+        { day: "Sunday", title: "Vineyard cooperatives expand frost-protection sensor networks", summary: "Real-time microclimate alerts help protect spring buds.", url: "https://www.lemonde.fr" }
+      ]},
+      "Germany": { iso2: "de", isoNum: "276", capital: "Berlin", coords: [13.405, 52.52], outlet: "Tagesschau", language: "German", translated: true, stories: [
+        { day: "Monday", title: "Industrial exporters accelerate heat-pump component manufacturing", summary: "Mid-sized engineering firms expand domestic assembly lines.", url: "https://www.tagesschau.de" },
+        { day: "Tuesday", title: "Port authorities trial automated shore-power docking systems", summary: "Berth electrification cuts harbor emissions during cargo turnaround.", url: "https://www.tagesschau.de" },
+        { day: "Wednesday", title: "Federal statistics office notes rise in vocational apprenticeships", summary: "Technical trades report stronger applicant numbers this year.", url: "https://www.tagesschau.de" },
+        { day: "Thursday", title: "North-south power transmission lines clear final permitting hurdle", summary: "High-voltage corridors bring wind generation to industrial centers.", url: "https://www.tagesschau.de" },
+        { day: "Friday", title: "Rail freight operators test digital automatic coupling trains", summary: "Shorter marshaling times aim to shift cargo off highways.", url: "https://www.tagesschau.de" },
+        { day: "Saturday", title: "Municipal utilities expand district heating thermal storage", summary: "Insulated water tanks store surplus daytime renewable heat.", url: "https://www.tagesschau.de" },
+        { day: "Sunday", title: "Regional cultural venues report rebound in subscription attendance", summary: "Libraries and concert halls introduce flexible digital passes.", url: "https://www.tagesschau.de" }
+      ]},
+      "Italy": { iso2: "it", isoNum: "380", capital: "Rome", coords: [12.4964, 41.9028], outlet: "Corriere della Sera", language: "Italian", translated: true, stories: [
+        { title: "Mediterranean cable project boosts regional data resilience", summary: "New landing stations connect southern ports with wider European networks.", url: "https://www.corriere.it" },
+        { title: "Restoration team completes seismic reinforcement on historic aqueduct", summary: "Engineers preserve original stonework while improving longevity.", url: "https://www.corriere.it" },
+        { title: "Agricultural cooperatives adopt drought-resistant olive cultivars", summary: "Field trials focus on yield stability in warmer summers.", url: "https://www.corriere.it" }
+      ]},
+      "Spain": { iso2: "es", isoNum: "724", capital: "Madrid", coords: [-3.7038, 40.4168], outlet: "El Pais", language: "Spanish", translated: true, stories: [
+        { title: "Iberian solar-plus-storage tenders draw record grid bids", summary: "Battery installations help balance evening demand peaks.", url: "https://elpais.com" },
+        { title: "Coastal cities expand desalination efficiency programs", summary: "Energy-recovery membranes reduce operating costs per cubic meter.", url: "https://elpais.com" },
+        { title: "Museum network launches bilingual digital school tours", summary: "Interactive collections reach rural classrooms nationwide.", url: "https://elpais.com" }
+      ]},
+      "Poland": { iso2: "pl", isoNum: "616", capital: "Warsaw", coords: [21.0122, 52.2297], outlet: "TVN24", language: "Polish", translated: true, stories: [
+        { title: "Baltic logistics terminals upgrade rail-to-port transfer cranes", summary: "Faster container handling supports Central European supply chains.", url: "https://tvn24.pl" },
+        { title: "Tech hubs report growth in cybersecurity engineering roles", summary: "Regional training institutes partner with European cloud providers.", url: "https://tvn24.pl" },
+        { title: "Forestry service maps ancient woodland corridors via lidar", summary: "Aerial scans guide conservation and wildfire buffers.", url: "https://tvn24.pl" }
       ]},
       "Sweden": { iso2: "se", isoNum: "752", capital: "Stockholm", coords: [18.0686, 59.3293], outlet: "SVT Nyheter", language: "Swedish", translated: true, stories: [
-        { title: "Nordic forestry firms pilot bio-based aviation fuel feedstock", views: 229000, summary: "Residue processing aims to scale commercial supply.", url: "https://www.svt.se/nyheter" },
-        { title: "District heating networks integrate industrial waste heat", views: 141000, summary: "Urban utilities cut fossil peaking requirements.", url: "https://www.svt.se/nyheter" },
-        { title: "Arctic weather stations deploy autonomous ice buoys", views: 88000, summary: "Continuous telemetry improves shipping advisories.", url: "https://www.svt.se/nyheter" }
+        { title: "Nordic forestry firms pilot bio-based aviation fuel feedstock", summary: "Residue processing aims to scale commercial supply.", url: "https://www.svt.se/nyheter" },
+        { title: "District heating networks integrate industrial waste heat", summary: "Urban utilities cut fossil peaking requirements.", url: "https://www.svt.se/nyheter" },
+        { title: "Arctic weather stations deploy autonomous ice buoys", summary: "Continuous telemetry improves shipping advisories.", url: "https://www.svt.se/nyheter" }
       ]},
       "Norway": { iso2: "no", isoNum: "578", capital: "Oslo", coords: [10.7522, 59.9139], outlet: "NRK", language: "Norwegian", translated: true, stories: [
-        { title: "Electric ferry fleet expands charging infrastructure along fjords", views: 211000, summary: "Battery-swap pilots shorten turnaround times on rural crossings.", url: "https://www.nrk.no" },
-        { title: "Subsea carbon storage monitoring passes quarterly audit", views: 135000, summary: "Seismic baselines confirm reservoir containment.", url: "https://www.nrk.no" },
-        { title: "Public libraries roll out nationwide digital archive search", views: 79000, summary: "Historical newspapers become full-text searchable.", url: "https://www.nrk.no" }
+        { title: "Electric ferry fleet expands charging infrastructure along fjords", summary: "Battery-swap pilots shorten turnaround times on rural crossings.", url: "https://www.nrk.no" },
+        { title: "Subsea carbon storage monitoring passes quarterly audit", summary: "Seismic baselines confirm reservoir containment.", url: "https://www.nrk.no" },
+        { title: "Public libraries roll out nationwide digital archive search", summary: "Historical newspapers become full-text searchable.", url: "https://www.nrk.no" }
       ]},
       "Ukraine": { iso2: "ua", isoNum: "804", capital: "Kyiv", coords: [30.5234, 50.4501], outlet: "Ukrainska Pravda", language: "Ukrainian", translated: true, stories: [
-        { title: "Decentralized power units bolster regional hospital resilience", views: 374000, summary: "Modular generators and microgrids keep essential clinics online.", url: "https://www.pravda.com.ua" },
-        { title: "Grain corridor insurers adjust maritime coverage terms", views: 223000, summary: "Updated routing protocols support Black Sea exports.", url: "https://www.pravda.com.ua" },
-        { title: "Digital civic platform expands cross-border document verification", views: 144000, summary: "Displaced citizens access streamlined administrative services.", url: "https://www.pravda.com.ua" }
+        { title: "Decentralized power units bolster regional hospital resilience", summary: "Modular generators and microgrids keep essential clinics online.", url: "https://www.pravda.com.ua" },
+        { title: "Grain corridor insurers adjust maritime coverage terms", summary: "Updated routing protocols support Black Sea exports.", url: "https://www.pravda.com.ua" },
+        { title: "Digital civic platform expands cross-border document verification", summary: "Displaced citizens access streamlined administrative services.", url: "https://www.pravda.com.ua" }
       ]},
       "Portugal": { iso2: "pt", isoNum: "620", capital: "Lisbon", coords: [-9.1393, 38.7223], outlet: "Publico", language: "Portuguese", translated: true, stories: [
-        { title: "Atlantic port terminals expand green hydrogen bunkering trials", views: 168000, summary: "Coastal authorities coordinate refueling standards with shipping lines.", url: "https://www.publico.pt" },
-        { title: "High-speed rail link planning advances between Lisbon and Porto", views: 122000, summary: "Environmental assessments move into public consultation.", url: "https://www.publico.pt" },
-        { title: "Wildfire prevention crews deploy automated thermal watchtowers", views: 84000, summary: "Early detection systems cover interior pine corridors.", url: "https://www.publico.pt" }
+        { title: "Atlantic port terminals expand green hydrogen bunkering trials", summary: "Coastal authorities coordinate refueling standards with shipping lines.", url: "https://www.publico.pt" },
+        { title: "High-speed rail link planning advances between Lisbon and Porto", summary: "Environmental assessments move into public consultation.", url: "https://www.publico.pt" },
+        { title: "Wildfire prevention crews deploy automated thermal watchtowers", summary: "Early detection systems cover interior pine corridors.", url: "https://www.publico.pt" }
       ]},
       "Netherlands": { iso2: "nl", isoNum: "528", capital: "Amsterdam", coords: [4.9041, 52.3676], outlet: "NOS Nieuws", language: "Dutch", translated: true, stories: [
-        { title: "North Sea wind zone tenders prioritize grid-forming inverters", views: 279000, summary: "Operators prepare offshore substations for higher capacity.", url: "https://nos.nl" },
-        { title: "Delta water boards reinforce dike sensors ahead of storm season", views: 163000, summary: "Real-time telemetry speeds coastal pump adjustments.", url: "https://nos.nl" },
-        { title: "Semiconductor training hubs expand cleanroom apprenticeships", views: 112000, summary: "Technical colleges partner with equipment suppliers.", url: "https://nos.nl" }
+        { title: "North Sea wind zone tenders prioritize grid-forming inverters", summary: "Operators prepare offshore substations for higher capacity.", url: "https://nos.nl" },
+        { title: "Delta water boards reinforce dike sensors ahead of storm season", summary: "Real-time telemetry speeds coastal pump adjustments.", url: "https://nos.nl" },
+        { title: "Semiconductor training hubs expand cleanroom apprenticeships", summary: "Technical colleges partner with equipment suppliers.", url: "https://nos.nl" }
       ]},
       "Belgium": { iso2: "be", isoNum: "056", capital: "Brussels", coords: [4.3517, 50.8503], outlet: "VRT NWS", language: "Dutch / French", translated: true, stories: [
-        { title: "EU energy ministers review cross-border interconnect tariffs", views: 234000, summary: "Draft proposals focus on balancing peak industrial demand.", url: "https://www.vrt.be/vrtnws" },
-        { title: "Antwerp chemical cluster pilots carbon-capture shipping", views: 141000, summary: "Port terminals prepare liquefied CO2 export berths.", url: "https://www.vrt.be/vrtnws" },
-        { title: "Urban cycling corridors add protected freight-bike lanes", views: 92000, summary: "Last-mile couriers shift toward electric cargo fleets.", url: "https://www.vrt.be/vrtnws" }
+        { title: "EU energy ministers review cross-border interconnect tariffs", summary: "Draft proposals focus on balancing peak industrial demand.", url: "https://www.vrt.be/vrtnws" },
+        { title: "Antwerp chemical cluster pilots carbon-capture shipping", summary: "Port terminals prepare liquefied CO2 export berths.", url: "https://www.vrt.be/vrtnws" },
+        { title: "Urban cycling corridors add protected freight-bike lanes", summary: "Last-mile couriers shift toward electric cargo fleets.", url: "https://www.vrt.be/vrtnws" }
       ]},
       "Switzerland": { iso2: "ch", isoNum: "756", capital: "Bern", coords: [7.4474, 46.948], outlet: "SRF News", language: "German / French / Italian", translated: true, stories: [
-        { title: "Alpine rail operators test next-generation freight telemetry", views: 186000, summary: "Automated track diagnostics reduce tunnel maintenance closures.", url: "https://www.srf.ch/news" },
-        { title: "Cantonal utilities expand pumped-storage hydro reserves", views: 119000, summary: "High-altitude reservoirs help balance European afternoon spikes.", url: "https://www.srf.ch/news" },
-        { title: "Precision medtech exports rise across European hospitals", views: 78000, summary: "Surgical robotics firms report steady orders.", url: "https://www.srf.ch/news" }
+        { title: "Alpine rail operators test next-generation freight telemetry", summary: "Automated track diagnostics reduce tunnel maintenance closures.", url: "https://www.srf.ch/news" },
+        { title: "Cantonal utilities expand pumped-storage hydro reserves", summary: "High-altitude reservoirs help balance European afternoon spikes.", url: "https://www.srf.ch/news" },
+        { title: "Precision medtech exports rise across European hospitals", summary: "Surgical robotics firms report steady orders.", url: "https://www.srf.ch/news" }
       ]},
       "Austria": { iso2: "at", isoNum: "040", capital: "Vienna", coords: [16.3738, 48.2082], outlet: "ORF News", language: "German", translated: true, stories: [
-        { title: "Danube hydropower stations upgrade turbine efficiency blades", views: 174000, summary: "Refurbishments boost output without expanding river footprints.", url: "https://orf.at" },
-        { title: "Cross-border night trains add bike and family compartments", views: 109000, summary: "Bookings climb for routes linking Vienna, Munich, and Zurich.", url: "https://orf.at" },
-        { title: "Municipal housing agencies test geothermal retrofits", views: 71000, summary: "Deep boreholes cut heating bills in multi-family blocks.", url: "https://orf.at" }
+        { title: "Danube hydropower stations upgrade turbine efficiency blades", summary: "Refurbishments boost output without expanding river footprints.", url: "https://orf.at" },
+        { title: "Cross-border night trains add bike and family compartments", summary: "Bookings climb for routes linking Vienna, Munich, and Zurich.", url: "https://orf.at" },
+        { title: "Municipal housing agencies test geothermal retrofits", summary: "Deep boreholes cut heating bills in multi-family blocks.", url: "https://orf.at" }
       ]},
       "Czechia": { iso2: "cz", isoNum: "203", capital: "Prague", coords: [14.4378, 50.0755], outlet: "CT24", language: "Czech", translated: true, stories: [
-        { title: "Central European rail corridor upgrades signaling for 200 km/h", views: 158000, summary: "Track renewal aims to cut travel times between Prague and Berlin.", url: "https://ct24.ceskatelevize.cz" },
-        { title: "Automotive suppliers expand EV battery testing laboratories", views: 97000, summary: "Regional engineering centers support fleet electrification.", url: "https://ct24.ceskatelevize.cz" },
-        { title: "Digital health records roll out across regional clinics", views: 64000, summary: "Shared lab results reduce duplicate appointments.", url: "https://ct24.ceskatelevize.cz" }
+        { title: "Central European rail corridor upgrades signaling for 200 km/h", summary: "Track renewal aims to cut travel times between Prague and Berlin.", url: "https://ct24.ceskatelevize.cz" },
+        { title: "Automotive suppliers expand EV battery testing laboratories", summary: "Regional engineering centers support fleet electrification.", url: "https://ct24.ceskatelevize.cz" },
+        { title: "Digital health records roll out across regional clinics", summary: "Shared lab results reduce duplicate appointments.", url: "https://ct24.ceskatelevize.cz" }
       ]},
       "Denmark": { iso2: "dk", isoNum: "208", capital: "Copenhagen", coords: [12.5683, 55.6761], outlet: "DR Nyheder", language: "Danish", translated: true, stories: [
-        { title: "Baltic energy island planners finalize cable routing studies", views: 192000, summary: "Subsea links will connect offshore turbines to neighboring grids.", url: "https://www.dr.dk/nyheder" },
-        { title: "Maritime insurers back zero-emission methanol feeder vessels", views: 115000, summary: "Port bunkering rules standardize across Scandinavian hubs.", url: "https://www.dr.dk/nyheder" },
-        { title: "Coastal municipalities expand seagrass restoration beds", views: 73000, summary: "Marine pilots aim to improve water clarity and fish habitats.", url: "https://www.dr.dk/nyheder" }
+        { title: "Baltic energy island planners finalize cable routing studies", summary: "Subsea links will connect offshore turbines to neighboring grids.", url: "https://www.dr.dk/nyheder" },
+        { title: "Maritime insurers back zero-emission methanol feeder vessels", summary: "Port bunkering rules standardize across Scandinavian hubs.", url: "https://www.dr.dk/nyheder" },
+        { title: "Coastal municipalities expand seagrass restoration beds", summary: "Marine pilots aim to improve water clarity and fish habitats.", url: "https://www.dr.dk/nyheder" }
       ]},
       "Finland": { iso2: "fi", isoNum: "246", capital: "Helsinki", coords: [24.9384, 60.1699], outlet: "Yle Uutiset", language: "Finnish", translated: true, stories: [
-        { title: "Grid operators add battery storage to stabilize winter frequency", views: 181000, summary: "Fast-response reserves support high wind-power share.", url: "https://yle.fi/uutiset" },
-        { title: "Icebreaker fleet designs prioritize hybrid diesel-electric drives", views: 108000, summary: "Shipyards target lower emissions in Gulf of Bothnia operations.", url: "https://yle.fi/uutiset" },
-        { title: "Forestry labs scale wood-fiber packaging alternatives", views: 69000, summary: "Industrial trials replace single-use plastics.", url: "https://yle.fi/uutiset" }
+        { title: "Grid operators add battery storage to stabilize winter frequency", summary: "Fast-response reserves support high wind-power share.", url: "https://yle.fi/uutiset" },
+        { title: "Icebreaker fleet designs prioritize hybrid diesel-electric drives", summary: "Shipyards target lower emissions in Gulf of Bothnia operations.", url: "https://yle.fi/uutiset" },
+        { title: "Forestry labs scale wood-fiber packaging alternatives", summary: "Industrial trials replace single-use plastics.", url: "https://yle.fi/uutiset" }
       ]},
       "Greece": { iso2: "gr", isoNum: "300", capital: "Athens", coords: [23.7275, 37.9838], outlet: "Kathimerini", language: "Greek", translated: true, stories: [
-        { title: "Island cable interconnectors cut diesel generation costs", views: 204000, summary: "Subsea power lines integrate Cycladic grids with the mainland.", url: "https://www.ekathimerini.com" },
-        { title: "Port modernization expands container rail links to Balkans", views: 127000, summary: "Customs digitization speeds transit times.", url: "https://www.ekathimerini.com" },
-        { title: "Archaeological teams publish 3D scans of coastal sanctuaries", views: 83000, summary: "Open datasets support conservation and education.", url: "https://www.ekathimerini.com" }
+        { title: "Island cable interconnectors cut diesel generation costs", summary: "Subsea power lines integrate Cycladic grids with the mainland.", url: "https://www.ekathimerini.com" },
+        { title: "Port modernization expands container rail links to Balkans", summary: "Customs digitization speeds transit times.", url: "https://www.ekathimerini.com" },
+        { title: "Archaeological teams publish 3D scans of coastal sanctuaries", summary: "Open datasets support conservation and education.", url: "https://www.ekathimerini.com" }
       ]},
       "Romania": { iso2: "ro", isoNum: "642", capital: "Bucharest", coords: [26.1025, 44.4268], outlet: "Digi24", language: "Romanian", translated: true, stories: [
-        { title: "Black Sea port upgrades grain and intermodal rail capacity", views: 196000, summary: "New cranes and siding tracks ease seasonal export peaks.", url: "https://www.digi24.ro" },
-        { title: "Carpathian grid reinforcements prepare for new wind parks", views: 118000, summary: "Substations modernize transmission across eastern counties.", url: "https://www.digi24.ro" },
-        { title: "Universities launch joint AI & embedded systems labs", views: 76000, summary: "Programs link graduates with European engineering firms.", url: "https://www.digi24.ro" }
+        { title: "Black Sea port upgrades grain and intermodal rail capacity", summary: "New cranes and siding tracks ease seasonal export peaks.", url: "https://www.digi24.ro" },
+        { title: "Carpathian grid reinforcements prepare for new wind parks", summary: "Substations modernize transmission across eastern counties.", url: "https://www.digi24.ro" },
+        { title: "Universities launch joint AI & embedded systems labs", summary: "Programs link graduates with European engineering firms.", url: "https://www.digi24.ro" }
       ]},
       "Hungary": { iso2: "hu", isoNum: "348", capital: "Budapest", coords: [19.0402, 47.4979], outlet: "Telex", language: "Hungarian", translated: true, stories: [
-        { title: "Danube freight terminals add multimodal container handling", views: 152000, summary: "Logistics operators shift regional cargo from highways to barges.", url: "https://telex.hu" },
-        { title: "Solar rooftop programs expand storage incentives for schools", views: 94000, summary: "Municipalities track lower winter electricity bills.", url: "https://telex.hu" },
-        { title: "Rail signaling upgrades target cross-border commuter lines", views: 61000, summary: "Punctuality metrics improve on suburban corridors.", url: "https://telex.hu" }
+        { title: "Danube freight terminals add multimodal container handling", summary: "Logistics operators shift regional cargo from highways to barges.", url: "https://telex.hu" },
+        { title: "Solar rooftop programs expand storage incentives for schools", summary: "Municipalities track lower winter electricity bills.", url: "https://telex.hu" },
+        { title: "Rail signaling upgrades target cross-border commuter lines", summary: "Punctuality metrics improve on suburban corridors.", url: "https://telex.hu" }
       ]},
       "Bulgaria": { iso2: "bg", isoNum: "100", capital: "Sofia", coords: [23.3219, 42.6977], outlet: "BNT News", language: "Bulgarian", translated: true, stories: [
-        { title: "Gas interconnector upgrades support bidirectional regional flows", views: 138000, summary: "Pipeline telemetry improves winter supply flexibility.", url: "https://bntnews.bg" },
-        { title: "Software clusters expand cloud-security engineering teams", views: 84000, summary: "Export services remain a bright spot in tech trade.", url: "https://bntnews.bg" },
-        { title: "Municipalities modernize district heating substations", views: 57000, summary: "Automated valves reduce thermal losses.", url: "https://bntnews.bg" }
+        { title: "Gas interconnector upgrades support bidirectional regional flows", summary: "Pipeline telemetry improves winter supply flexibility.", url: "https://bntnews.bg" },
+        { title: "Software clusters expand cloud-security engineering teams", summary: "Export services remain a bright spot in tech trade.", url: "https://bntnews.bg" },
+        { title: "Municipalities modernize district heating substations", summary: "Automated valves reduce thermal losses.", url: "https://bntnews.bg" }
       ]},
       "Croatia": { iso2: "hr", isoNum: "191", capital: "Zagreb", coords: [15.9819, 45.815], outlet: "Index.hr", language: "Croatian", translated: true, stories: [
-        { title: "Adriatic LNG terminal reviews expansion for regional supply", views: 146000, summary: "Pipeline links connect coastal imports with Central Europe.", url: "https://www.index.hr" },
-        { title: "High-speed fiber rollout reaches island ferry terminals", views: 88000, summary: "Digital ticketing and telemetry scale across coastal routes.", url: "https://www.index.hr" },
-        { title: "Port authorities adopt shore-power berths for cruise ships", views: 59000, summary: "Air-quality monitors track harbor emissions.", url: "https://www.index.hr" }
+        { title: "Adriatic LNG terminal reviews expansion for regional supply", summary: "Pipeline links connect coastal imports with Central Europe.", url: "https://www.index.hr" },
+        { title: "High-speed fiber rollout reaches island ferry terminals", summary: "Digital ticketing and telemetry scale across coastal routes.", url: "https://www.index.hr" },
+        { title: "Port authorities adopt shore-power berths for cruise ships", summary: "Air-quality monitors track harbor emissions.", url: "https://www.index.hr" }
       ]},
       "Slovakia": { iso2: "sk", isoNum: "703", capital: "Bratislava", coords: [17.1077, 48.1486], outlet: "SME", language: "Slovak", translated: true, stories: [
-        { title: "Danube logistics hubs expand cross-border rail freight yards", views: 124000, summary: "Investments target faster customs clearance.", url: "https://www.sme.sk" },
-        { title: "Industrial parks add shared solar microgrid agreements", views: 76000, summary: "Manufacturers lock in predictable daytime power rates.", url: "https://www.sme.sk" },
-        { title: "Technical institutes modernize precision machining labs", views: 51000, summary: "Apprenticeships focus on automation maintenance.", url: "https://www.sme.sk" }
+        { title: "Danube logistics hubs expand cross-border rail freight yards", summary: "Investments target faster customs clearance.", url: "https://www.sme.sk" },
+        { title: "Industrial parks add shared solar microgrid agreements", summary: "Manufacturers lock in predictable daytime power rates.", url: "https://www.sme.sk" },
+        { title: "Technical institutes modernize precision machining labs", summary: "Apprenticeships focus on automation maintenance.", url: "https://www.sme.sk" }
       ]},
       "Slovenia": { iso2: "si", isoNum: "705", capital: "Ljubljana", coords: [14.5058, 46.0569], outlet: "RTV SLO", language: "Slovenian", translated: true, stories: [
-        { title: "Port of Koper rail link upgrades boost Alpine cargo throughput", views: 131000, summary: "Double-track sections ease bottlenecks toward Central Europe.", url: "https://www.rtvslo.si" },
-        { title: "Forestry cooperatives expand sustainable timber construction", views: 79000, summary: "Prefabricated panels cut build times for public schools.", url: "https://www.rtvslo.si" },
-        { title: "Karst water monitoring adds real-time aquifer sensors", views: 52000, summary: "Hydrologists track seasonal recharge patterns.", url: "https://www.rtvslo.si" }
+        { title: "Port of Koper rail link upgrades boost Alpine cargo throughput", summary: "Double-track sections ease bottlenecks toward Central Europe.", url: "https://www.rtvslo.si" },
+        { title: "Forestry cooperatives expand sustainable timber construction", summary: "Prefabricated panels cut build times for public schools.", url: "https://www.rtvslo.si" },
+        { title: "Karst water monitoring adds real-time aquifer sensors", summary: "Hydrologists track seasonal recharge patterns.", url: "https://www.rtvslo.si" }
       ]},
       "Estonia": { iso2: "ee", isoNum: "233", capital: "Tallinn", coords: [24.7536, 59.437], outlet: "ERR News", language: "Estonian", translated: true, stories: [
-        { title: "Baltic grid synchronization tests reinforce subsea cable resilience", views: 142000, summary: "Engineers verify automated protection systems.", url: "https://news.err.ee" },
-        { title: "Digital public services add automated cross-border e-receipts", views: 86000, summary: "Small exporters streamline VAT reporting.", url: "https://news.err.ee" },
-        { title: "Coastal wind developers advance offshore permitting", views: 58000, summary: "Environmental surveys wrap ahead of auctions.", url: "https://news.err.ee" }
+        { title: "Baltic grid synchronization tests reinforce subsea cable resilience", summary: "Engineers verify automated protection systems.", url: "https://news.err.ee" },
+        { title: "Digital public services add automated cross-border e-receipts", summary: "Small exporters streamline VAT reporting.", url: "https://news.err.ee" },
+        { title: "Coastal wind developers advance offshore permitting", summary: "Environmental surveys wrap ahead of auctions.", url: "https://news.err.ee" }
       ]},
       "Latvia": { iso2: "lv", isoNum: "428", capital: "Riga", coords: [24.1052, 56.9496], outlet: "LSM.lv", language: "Latvian / English", translated: true, stories: [
-        { title: "Riga port terminals expand timber and container handling", views: 118000, summary: "Rail spurs connect quays directly to regional corridors.", url: "https://eng.lsm.lv" },
-        { title: "Municipalities upgrade district heating pipe insulation", views: 71000, summary: "Targeted replacements lower winter heat losses.", url: "https://eng.lsm.lv" },
-        { title: "Photonics labs partner with European telecom vendors", views: 48000, summary: "Optical sensor research moves toward pilot production.", url: "https://eng.lsm.lv" }
+        { title: "Riga port terminals expand timber and container handling", summary: "Rail spurs connect quays directly to regional corridors.", url: "https://eng.lsm.lv" },
+        { title: "Municipalities upgrade district heating pipe insulation", summary: "Targeted replacements lower winter heat losses.", url: "https://eng.lsm.lv" },
+        { title: "Photonics labs partner with European telecom vendors", summary: "Optical sensor research moves toward pilot production.", url: "https://eng.lsm.lv" }
       ]},
       "Lithuania": { iso2: "lt", isoNum: "440", capital: "Vilnius", coords: [25.2797, 54.6872], outlet: "LRT", language: "Lithuanian", translated: true, stories: [
-        { title: "Baltic rail corridor advances electrification across central routes", views: 129000, summary: "New substations prepare passenger and freight lines for higher speeds.", url: "https://www.lrt.lt" },
-        { title: "Fintech hubs expand automated cross-border compliance tooling", views: 78000, summary: "Regional startups launch updated real-time verification APIs.", url: "https://www.lrt.lt" },
-        { title: "Solar park developers commission utility-scale battery arrays", views: 53000, summary: "Storage systems strengthen grid balancing during evening demand.", url: "https://www.lrt.lt" }
+        { title: "Baltic rail corridor advances electrification across central routes", summary: "New substations prepare passenger and freight lines for higher speeds.", url: "https://www.lrt.lt" },
+        { title: "Fintech hubs expand automated cross-border compliance tooling", summary: "Regional startups launch updated real-time verification APIs.", url: "https://www.lrt.lt" },
+        { title: "Solar park developers commission utility-scale battery arrays", summary: "Storage systems strengthen grid balancing during evening demand.", url: "https://www.lrt.lt" }
       ]}
     };
 
@@ -347,7 +364,6 @@
       byIsoNum.set(data.isoNum, { name, ...data });
     });
 
-    const formatViews = (num) => new Intl.NumberFormat("en-US").format(num) + " views";
     const flagUrl = (iso2) => `https://flagcdn.com/w40/${iso2}.png`;
 
     // Date & Footer Year
@@ -398,7 +414,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold text-slate-900 truncate">${country}</span>
-                    <span class="text-[10px] text-[#2c5282] font-medium shrink-0">${data.outlet}</span>
+                    <span class="text-[10px] text-[#2c5282] font-medium shrink-0">Source: ${data.outlet}</span>
                   </div>
                   <p class="text-[11px] text-slate-600 line-clamp-1 mt-0.5">${top.title}</p>
                 </div>
@@ -412,7 +428,7 @@
       });
     }
 
-    // Modal handlers
+    // Modal handlers (Monday–Sunday)
     const modal = document.getElementById("story-modal");
     const modalClose = document.getElementById("modal-close");
 
@@ -423,25 +439,31 @@
       document.getElementById("modal-flag").src = flagUrl(data.iso2);
       document.getElementById("modal-flag").alt = `${countryName} flag`;
       document.getElementById("modal-title").textContent = countryName;
-      document.getElementById("modal-subtitle").textContent = `${data.outlet} • ${data.language}${data.translated ? " (Translated to English)" : ""}`;
+      document.getElementById("modal-subtitle").textContent = `Monday–Sunday Headlines • Source: ${data.outlet} • ${data.language}${data.translated ? " (Translated to English)" : ""}`;
 
       const body = document.getElementById("modal-body");
-      body.innerHTML = data.stories
-        .map(
-          (story, idx) => `
+      body.innerHTML = WEEK_DAYS.map((dayName, idx) => {
+        const story = data.stories.find((s) => s.day === dayName) || data.stories[idx];
+        if (!story) {
+          return `
+            <div class="p-3 rounded-lg border border-dashed border-slate-200 bg-slate-50/40 flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-200 text-slate-600">${dayName}</span>
+              <span class="text-xs text-slate-400">Pending daily RSS update</span>
+            </div>`;
+        }
+        return `
           <article class="p-4 rounded-lg border border-slate-200 bg-slate-50/70">
             <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#1e3a5f] text-white">#${idx + 1} Story</span>
-              <span class="text-[11px] font-medium text-[#2c5282]">${formatViews(story.views)}</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#1e3a5f] text-white">${dayName}</span>
+              <span class="text-[11px] font-medium text-[#2c5282]">Source: ${data.outlet}</span>
             </div>
             <h4 class="text-sm font-bold text-slate-900 leading-snug mb-1">${story.title}</h4>
             <p class="text-xs text-slate-600 mb-2.5">${story.summary}</p>
             <a href="${story.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-xs font-semibold text-[#2c5282] hover:underline">
-              Visit ${data.outlet} &rarr;
+              Read on ${data.outlet} &rarr;
             </a>
-          </article>`
-        )
-        .join("");
+          </article>`;
+      }).join("");
 
       modal.classList.remove("hidden");
     }
@@ -467,9 +489,8 @@
       document.getElementById("tooltip-flag").alt = `${countryName} flag`;
       document.getElementById("tooltip-country").textContent = countryName;
       document.getElementById("tooltip-badge").textContent = data.translated ? "EN Trans." : "EN";
-      document.getElementById("tooltip-outlet").textContent = data.outlet;
       document.getElementById("tooltip-headline").textContent = top.title;
-      document.getElementById("tooltip-views").textContent = formatViews(top.views);
+      document.getElementById("tooltip-source").textContent = `Source: ${data.outlet}`;
 
       tooltip.classList.remove("hidden");
       moveTooltip(event);
@@ -567,9 +588,31 @@
       }
     }
 
+    // Fetch live Monday–Sunday headlines from your Cloudflare Worker
+    async function loadLiveWeeklyNews() {
+      const WORKER_URL = "https://europe-news-rss.james90cusack.workers.dev/";
+      try {
+        const res = await fetch(WORKER_URL);
+        if (!res.ok) return;
+        const liveData = await res.json();
+
+        Object.entries(liveData).forEach(([country, liveStories]) => {
+          if (EUROPEAN_NEWS_DATA[country] && Array.isArray(liveStories) && liveStories.length > 0) {
+            EUROPEAN_NEWS_DATA[country].stories = liveStories;
+          }
+        });
+
+        renderTicker();
+        renderCountryList();
+      } catch (err) {
+        console.warn("Using fallback news data:", err);
+      }
+    }
+
     renderTicker();
     renderCountryList();
     initMap();
+    loadLiveWeeklyNews();
   </script>
 </body>
 </html>
