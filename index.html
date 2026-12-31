@@ -82,6 +82,20 @@
       stroke-linejoin: round;
       pointer-events: none;
     }
+
+    /* Phone layout */
+    @media (max-width: 640px) {
+      header { position: static; }
+      header img { width: 44px; height: 44px; }
+      main { padding: 12px 10px; gap: 12px; }
+      #europe-map { height: auto; aspect-ratio: 900 / 620; }
+      div:has(> #europe-map) { min-height: 0; }
+      .map-country-label { display: none; }
+      #country-list { max-height: none; }
+      .ticker-track { animation-duration: 220s; }
+      footer { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+    }
+    @media (hover: none) { #tooltip { display: none; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -97,7 +111,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#1e3a5f]">Europe Daily News</h1>
           </div>
-          <p class="text-xs text-slate-500">Top daily headlines from each country's leading outlet &bull; Hover or click any country</p>
+          <p class="text-xs text-slate-500">Top daily headlines from each country's leading outlet &bull; Tap or click any country</p>
         </div>
       </div>
 
@@ -124,7 +138,7 @@
       <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-bold text-slate-800">Interactive Europe News Map</h2>
-          <p class="text-xs text-slate-500">Hover for today's top story &bull; Click a country for Monday–Sunday headlines</p>
+          <p class="text-xs text-slate-500">Tap or click a country for Monday–Sunday headlines</p>
         </div>
         <div class="flex items-center gap-3 text-[11px] text-slate-500">
           <span class="inline-flex items-center gap-1.5">
