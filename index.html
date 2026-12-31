@@ -96,6 +96,15 @@
       footer { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
     }
     @media (hover: none) { #tooltip { display: none; } }
+
+    /* Larger text and map on phones */
+    @media (max-width: 640px) {
+      html { font-size: 19px; }
+      [class*="text-[10px]"], [class*="text-[11px]"] { font-size: 0.75rem !important; }
+      main > aside { order: -1; }
+      div:has(> #europe-map) { overflow-x: auto; }
+      #europe-map { width: 220%; max-width: none; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -498,6 +507,10 @@
     renderTicker();
     renderCountryList();
     initMap();
+    // Start the swipeable phone map in the middle of Europe
+    const mapBox = document.getElementById("europe-map").parentElement;
+    mapBox.scrollLeft = (mapBox.scrollWidth - mapBox.clientWidth) / 2;
+
     loadLiveWeeklyNews();
   </script>
 </body>
