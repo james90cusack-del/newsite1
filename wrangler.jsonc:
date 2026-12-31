@@ -1,5 +1,11 @@
 {
   "name": "newsite1",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./" }
+  "assets": { "directory": "./" },
+  "kv_namespaces": [
+    {
+      "binding": "NEWS_KV",
+      "id": "edc9ded5972147e3892a86ca96a9c54c"
+    }
+  ]
 }
